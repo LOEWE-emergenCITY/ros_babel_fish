@@ -2,8 +2,8 @@
 Changelog for package ros_babel_fish_tools
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.26.110 (2026-11-30)
+---------------------
 * [Backport kilted] Added service stats tool. (`#37 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/37>`_)
   * Added service stats tool.
   * Tool refactoring and consistency renaming.
