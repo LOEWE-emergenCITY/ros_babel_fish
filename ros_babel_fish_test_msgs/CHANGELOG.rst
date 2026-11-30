@@ -2,8 +2,8 @@
 Changelog for package ros_babel_fish_test_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+2.26.110 (2026-11-30)
+---------------------
 * [Backport jazzy] Added stats tool to measure message frequency, bandwidth, deserialization time and compression gains (`#27 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/27>`_)
   * Added stats tool.
   * Add compression support.

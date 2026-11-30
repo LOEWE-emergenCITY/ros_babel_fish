@@ -2,8 +2,8 @@
 Changelog for package ros_babel_fish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+2.26.110 (2026-11-30)
+---------------------
 * Fixed invalid status messages dropping handling of correct status messages. (`#38 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/38>`_) (`#40 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/40>`_)
 * Allow deferred service replies. (`#29 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/29>`_)
 * [Backport jazzy] Added stats tool to measure message frequency, bandwidth, deserialization time and compression gains (`#27 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/27>`_)
