@@ -2,6 +2,11 @@
 Changelog for package ros_babel_fish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fixed invalid status messages dropping handling of correct status messages. (`#38 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/38>`_) (`#42 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/42>`_)
+* Contributors: Stefan Fabian
+
 4.26.90 (2026-09-18)
 --------------------
 * Decouple from Node using NodeInterfaces. Aligned APIs with rclcpp changes.
