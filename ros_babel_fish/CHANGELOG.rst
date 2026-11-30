@@ -2,8 +2,8 @@
 Changelog for package ros_babel_fish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+4.26.110 (2026-11-30)
+---------------------
 * Fixed invalid status messages dropping handling of correct status messages. (`#38 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/38>`_) (`#42 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/42>`_)
 * Contributors: Stefan Fabian
 
