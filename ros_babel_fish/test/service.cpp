@@ -107,6 +107,33 @@ TEST( ServiceTest, deferredResponse )
   EXPECT_EQ( result->sum, 7 + 5 + 100 );
 }
 
+TEST( ServiceTest, constRefCallbacks )
+{
+  BabelFish fish;
+  auto server = fish.create_service(
+      *node, "/test_service_server/const_ref_two_ints", "example_interfaces/srv/AddTwoInts",
+      []( const CompoundMessage &req, CompoundMessage &resp ) {
+        resp.set( "sum", req.get<int64_t>( "a" ) + req.get<int64_t>( "b" ) + 7 );
+      } );
+  auto server_with_header = fish.create_service(
+      *node, "/test_service_server/const_ref_header_two_ints", "example_interfaces/srv/AddTwoInts",
+      []( const rmw_request_id_t &, const CompoundMessage &req, CompoundMessage &resp ) {
+        resp.set( "sum", req.get<int64_t>( "a" ) + req.get<int64_t>( "b" ) + 9 );
+      } );
+  auto req = std::make_shared<example_interfaces::srv::AddTwoInts::Request>();
+  req->a = 3;
+  req->b = 4;
+  for ( const auto &[name, offset] : std::vector<std::pair<std::string, int64_t>>{
+            { "test_service_server/const_ref_two_ints", 7 },
+            { "test_service_server/const_ref_header_two_ints", 9 } } ) {
+    auto client = node->create_client<example_interfaces::srv::AddTwoInts>( name );
+    ASSERT_TRUE( client->wait_for_service( 5s ) ) << name;
+    auto response_future = client->async_send_request( req );
+    ASSERT_EQ( response_future.wait_for( 5s ), std::future_status::ready ) << name;
+    EXPECT_EQ( response_future.get()->sum, 3 + 4 + offset ) << name;
+  }
+}
+
 int main( int argc, char **argv )
 {
   testing::InitGoogleTest( &argc, argv );

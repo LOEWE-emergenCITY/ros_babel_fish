@@ -7,6 +7,7 @@
 #include "ros_babel_fish/messages/compound_message.hpp"
 
 #include <rclcpp/any_service_callback.hpp>
+#include <rclcpp/any_subscription_callback.hpp>
 
 namespace ros_babel_fish
 {
@@ -49,8 +50,14 @@ public:
     } else if constexpr ( rclcpp::function_traits::same_arguments<
                               CallbackT, SharedPtrDeferResponseCallbackWithServiceHandle>::value ) {
       callback_.template emplace<SharedPtrDeferResponseCallbackWithServiceHandle>( callback );
+    } else if constexpr ( rclcpp::function_traits::same_arguments<CallbackT, ConstRefCallback>::value ) {
+      callback_.template emplace<ConstRefCallback>( callback );
+    } else if constexpr ( rclcpp::function_traits::same_arguments<
+                              CallbackT, ConstRefWithRequestHeaderCallback>::value ) {
+      callback_.template emplace<ConstRefWithRequestHeaderCallback>( callback );
     } else {
-      static_assert( "Invalid callback type passed to AnyServiceCallback!" );
+      static_assert( rclcpp::detail::always_false_v<CallbackT>,
+                     "Invalid callback type passed to AnyServiceCallback!" );
     }
   }
 
@@ -83,6 +90,18 @@ public:
     } else if ( std::holds_alternative<SharedPtrWithRequestHeaderCallback>( callback_ ) ) {
       const auto &cb = std::get<SharedPtrWithRequestHeaderCallback>( callback_ );
       cb( request_header, std::move( request ), response );
+    } else if ( std::holds_alternative<ConstRefCallback>( callback_ ) ) {
+      if ( request == nullptr ) {
+        throw std::runtime_error( "dispatch called with a null request" );
+      }
+      const auto &cb = std::get<ConstRefCallback>( callback_ );
+      cb( *request, *response );
+    } else if ( std::holds_alternative<ConstRefWithRequestHeaderCallback>( callback_ ) ) {
+      if ( request_header == nullptr || request == nullptr ) {
+        throw std::runtime_error( "dispatch called with a null request header or request" );
+      }
+      const auto &cb = std::get<ConstRefWithRequestHeaderCallback>( callback_ );
+      cb( *request_header, *request, *response );
     }
     TRACETOOLS_TRACEPOINT( callback_end, static_cast<const void *>( this ) );
     return response;
@@ -93,8 +112,12 @@ public:
 #ifndef TRACETOOLS_DISABLED
     std::visit(
         [this]( auto &&arg ) {
-          TRACETOOLS_TRACEPOINT( rclcpp_callback_register, static_cast<const void *>( this ),
-                                 tracetools::get_symbol( arg ) );
+          if ( TRACETOOLS_TRACEPOINT_ENABLED( rclcpp_callback_register ) ) {
+            char *symbol = tracetools::get_symbol( arg );
+            TRACETOOLS_DO_TRACEPOINT( rclcpp_callback_register, static_cast<const void *>( this ),
+                                      symbol );
+            std::free( symbol );
+          }
         },
         callback_ );
 #endif // TRACETOOLS_DISABLED
@@ -111,9 +134,13 @@ private:
   using SharedPtrDeferResponseCallbackWithServiceHandle =
       std::function<void( std::shared_ptr<BabelFishService>, std::shared_ptr<rmw_request_id_t>,
                           std::shared_ptr<CompoundMessage> )>;
+  using ConstRefCallback = std::function<void( const CompoundMessage &, CompoundMessage & )>;
+  using ConstRefWithRequestHeaderCallback =
+      std::function<void( const rmw_request_id_t &, const CompoundMessage &, CompoundMessage & )>;
 
   std::variant<SharedPtrCallback, SharedPtrWithRequestHeaderCallback,
-               SharedPtrDeferResponseCallback, SharedPtrDeferResponseCallbackWithServiceHandle>
+               SharedPtrDeferResponseCallback, SharedPtrDeferResponseCallbackWithServiceHandle,
+               ConstRefCallback, ConstRefWithRequestHeaderCallback>
       callback_;
 };
 
