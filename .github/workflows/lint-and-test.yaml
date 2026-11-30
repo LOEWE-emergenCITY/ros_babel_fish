@@ -27,7 +27,7 @@ jobs:
           cppcheck --force --quiet --inline-suppr --error-exitcode=1 "-DRCLCPP_SMART_PTR_DEFINITIONS(...)=" "-DRCLCPP_SMART_PTR_DEFINITIONS_NOT_COPYABLE(...)=" "-DRCLCPP_DISABLE_COPY(...)=" $(find . -not -path '*/third_party/*' \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \))
       - name: Lint package.xml
         run: |
-          xmllint --noout --schema http://download.ros.org/schema/package_format3.xsd $(find . -name 'package.xml')
+          xmllint --noout --schema <(curl -sf http://download.ros.org/schema/package_format3.xsd) $(find . -name 'package.xml')
 
   build-and-test:
     needs: Linting
