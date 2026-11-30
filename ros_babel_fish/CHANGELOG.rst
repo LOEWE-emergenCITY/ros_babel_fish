@@ -2,8 +2,8 @@
 Changelog for package ros_babel_fish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+5.26.110 (2026-11-30)
+---------------------
 * Synced AnyServiceCallback with rclcpp.
   - Added const reference service callback signatures (`ros2/rclcpp#3269 <https://github.com/ros2/rclcpp/issues/3269>`_).
   - Fixed leak of the tracing symbol string.
