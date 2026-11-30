@@ -2,6 +2,16 @@
 Changelog for package ros_babel_fish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Synced AnyServiceCallback with rclcpp.
+  - Added const reference service callback signatures (`ros2/rclcpp#3269 <https://github.com/ros2/rclcpp/issues/3269>`_).
+  - Fixed leak of the tracing symbol string.
+  - Fixed static_assert for invalid callback types that never triggered.
+* Removed topic statistics support, rclcpp removed the API (`ros2/rclcpp#3203 <https://github.com/ros2/rclcpp/issues/3203>`_).
+* Fixed invalid status messages dropping handling of correct status messages. (`#38 <https://github.com/LOEWE-emergenCITY/ros_babel_fish/issues/38>`_)
+* Contributors: Stefan Fabian
+
 5.26.90 (2026-09-18)
 --------------------
 * Decouple from Node using NodeInterfaces. Aligned APIs with rclcpp changes.

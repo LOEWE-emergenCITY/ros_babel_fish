@@ -2,6 +2,9 @@
 Changelog for package ros_babel_fish_tools
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.26.90 (2026-09-18)
 --------------------
 * Added tests for tools.
