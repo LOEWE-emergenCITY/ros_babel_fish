@@ -78,7 +78,7 @@ public:
    * As soon as the topic is available, it will create a subscription for the topic with the passed options.
    * @param qos The quality of service options. Can be a number which will be the queue size, i.e., number of messages
    *   to queue for processing before dropping messages if the processing can't keep up.
-   * @param options Subscription options. Intra-process communication is not supported. Topic statistics and
+   * @param options Subscription options. Intra-process communication is not supported.
    *   QoS overrides via parameters (options.qos_overriding_options) are supported.
    * @param timeout The maximum time this call will block before returning. Set to 0 to not block at all.
    *   A negative value (the default) blocks until the topic becomes available or rclcpp shuts down.
@@ -118,7 +118,7 @@ public:
    * @param type The message type name for the given topic. E.g.: geometry_msgs/msg/Pose
    * @param qos The quality of service options. Can be a number which will be the queue size, i.e., number of messages
    *   to queue for processing before dropping messages if the processing can't keep up.
-   * @param options Subscription options. Intra-process communication is not supported. Topic statistics and
+   * @param options Subscription options. Intra-process communication is not supported.
    *   QoS overrides via parameters (options.qos_overriding_options) are supported.
    * @return A subscription to the given topic with the given message type.
    *

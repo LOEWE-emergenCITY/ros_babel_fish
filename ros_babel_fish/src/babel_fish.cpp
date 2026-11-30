@@ -9,66 +9,15 @@
 #include "ros_babel_fish/exceptions/babel_fish_exception.hpp"
 #include "ros_babel_fish/idl/providers/local_type_support_provider.hpp"
 
-#include <rclcpp/create_publisher.hpp>
-#include <rclcpp/create_timer.hpp>
 #include <rclcpp/detail/qos_parameters.hpp>
-#include <rclcpp/detail/resolve_enable_topic_statistics.hpp>
 #include <rclcpp/node.hpp>
-#include <rclcpp/topic_statistics/subscription_topic_statistics.hpp>
 #include <rclcpp/wait_set.hpp>
-#include <statistics_msgs/msg/metrics_message.hpp>
 
 namespace ros_babel_fish
 {
 
 namespace
 {
-
-/*!
- * Creates the topic statistics collector, publisher and publish timer for a subscription if topic statistics
- * are enabled in the options (or by node default). Mirrors rclcpp::detail::create_subscription.
- * @return The topic statistics instance or nullptr if topic statistics are disabled.
- */
-std::shared_ptr<rclcpp::topic_statistics::SubscriptionTopicStatistics>
-create_subscription_topic_statistics( NodeInterfaces &node,
-                                      const rclcpp::SubscriptionOptions &options )
-{
-  auto node_base = node.get_node_base_interface();
-  if ( !rclcpp::detail::resolve_enable_topic_statistics( options, *node_base ) )
-    return nullptr;
-
-  if ( options.topic_stats_options.publish_period <= std::chrono::milliseconds( 0 ) ) {
-    throw std::invalid_argument(
-        "topic_stats_options.publish_period must be greater than 0, specified value of " +
-        std::to_string( options.topic_stats_options.publish_period.count() ) + " ms" );
-  }
-
-  auto node_parameters = node.get_node_parameters_interface();
-  auto node_topics = node.get_node_topics_interface();
-  auto publisher = rclcpp::create_publisher<statistics_msgs::msg::MetricsMessage>(
-      node_parameters, node_topics, options.topic_stats_options.publish_topic,
-      options.topic_stats_options.qos );
-
-  auto subscription_topic_stats =
-      std::make_shared<rclcpp::topic_statistics::SubscriptionTopicStatistics>( node_base->get_name(),
-                                                                               publisher );
-
-  std::weak_ptr<rclcpp::topic_statistics::SubscriptionTopicStatistics> weak_subscription_topic_stats(
-      subscription_topic_stats );
-  auto publish_callback = [weak_subscription_topic_stats]() {
-    if ( auto stats = weak_subscription_topic_stats.lock(); stats != nullptr ) {
-      stats->publish_message_and_reset_measurements();
-    }
-  };
-
-  auto timer = rclcpp::create_wall_timer( std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                              options.topic_stats_options.publish_period ),
-                                          publish_callback, options.callback_group, node_base.get(),
-                                          node.get_node_timers_interface().get() );
-
-  subscription_topic_stats->set_publisher_timer( timer );
-  return subscription_topic_stats;
-}
 
 /*!
  * Applies QoS overrides from parameters if requested via options.qos_overriding_options.
@@ -151,13 +100,12 @@ BabelFishSubscription::SharedPtr BabelFish::create_subscription(
                               ". Type not found!" );
   }
   try {
-    auto subscription_topic_stats = create_subscription_topic_statistics( node, options );
     const rclcpp::QoS actual_qos =
         resolve_qos_overrides( node, options.qos_overriding_options, topic, qos,
                                rclcpp::detail::SubscriptionQosParametersTraits{} );
-    auto subscription = std::make_shared<BabelFishSubscription>(
-        node.get_node_base_interface().get(), type_support, topic, actual_qos,
-        std::move( callback ), options, std::move( subscription_topic_stats ) );
+    auto subscription =
+        std::make_shared<BabelFishSubscription>( node.get_node_base_interface().get(), type_support,
+                                                 topic, actual_qos, std::move( callback ), options );
 
     node.get_node_topics_interface()->add_subscription( subscription, options.callback_group );
     return subscription;
